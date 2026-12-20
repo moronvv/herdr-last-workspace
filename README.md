@@ -5,17 +5,20 @@ Press the same shortcut again to return, like `switch-client -l` in tmux.
 
 ## Install
 
-On macOS or Linux, install Herdr 0.7.5 or newer, Git, and
-[Rust](https://rustup.rs/) 1.89 or newer with Cargo. Herdr builds the plugin
-from source during installation.
+On macOS or Linux, you'll need Herdr 0.7.5 or newer and Git.
 
 ```sh
 herdr plugin install moronvv/herdr-last-workspace
 ```
 
-If you previously linked `local.last-workspace`, start Herdr and run
-`herdr plugin unlink local.last-workspace` before installing. Update your existing keybinding
-to use the new action ID below. The new plugin starts with an empty history.
+On Apple Silicon, Intel Macs, and x86_64 or ARM64 Linux systems, the installer
+uses `curl` to download a prebuilt binary from [GitHub Releases](https://github.com/moronvv/herdr-last-workspace/releases).
+It verifies the SHA-256 checksum with `sha256sum` or `shasum` before installing.
+No Rust toolchain is required.
+
+On other architectures, the installer builds from source using
+[Rust](https://rustup.rs/) 1.89 or newer and Cargo. A failed download or
+checksum check stops the installation.
 
 ## Bind a key
 
@@ -53,8 +56,8 @@ herdr plugin uninstall moronvv.last-workspace
 
 ## Local development
 
-From the repository root, build before linking. Unlike `plugin install`,
-`plugin link` does not run the manifest's build command.
+Install Rust 1.89 or newer with Cargo, then build from the repository root
+before linking. Unlike `plugin install`, `plugin link` skips the build step.
 
 ```sh
 cargo build --release --locked --target-dir target
@@ -69,8 +72,22 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
+Run the installer and integration tests with Bash, `shasum`, `jq`, and Herdr
+(CI uses Herdr 0.9.5). The installer tests run offline. The integration tests
+use the release binary and start two isolated Herdr servers.
+
+```sh
+bash tests/install.sh
+bash tests/integration.sh
+```
+
 With Herdr running, use `herdr plugin unlink moronvv.last-workspace` before
 switching back to the GitHub installation.
+
+## AI disclosure
+
+This project was developed entirely with AI, including the implementation,
+tests, CI/CD workflows, and documentation.
 
 ## License
 
